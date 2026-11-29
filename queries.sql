@@ -58,7 +58,7 @@ VALUES ('Test Customer', '555000111', 'test.customer@example.com');
 
 -- Create a reservation through the transaction-safe procedure.
 -- Replace the IDs/dates if running after modifying the sample data.
-CALL create_reservation(6, 6, '2027-01-05', '2027-01-08');
+CALL create_reservation(7, 6, '2027-01-05', '2027-01-08');
 
 -- =========================
 -- UPDATE example
@@ -84,8 +84,11 @@ WHERE reservation_id = 6;
 
 -- Delete only the test customer when no reservations reference it.
 -- This statement is intentionally safe: RESTRICT protects referenced rows.
+DELETE FROM reservations
+WHERE reservation_id = 6;
+
 DELETE FROM customers
-WHERE customer_id = 6
+WHERE customer_id = 7
   AND NOT EXISTS (
       SELECT 1 FROM reservations
       WHERE reservations.customer_id = customers.customer_id
