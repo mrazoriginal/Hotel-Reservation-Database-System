@@ -87,24 +87,6 @@ For a new database:
 
 The application defaults to local development settings. For deployment, set a strong `FLASK_SECRET_KEY`, use a dedicated least-privilege MySQL account, and run behind a production WSGI server rather than Flask's development server.
 
-## Upgrade: existing database
-
-If you already have an earlier version of `hotel_db` containing reservations or payments:
-
-1. **Back up the database first.**
-2. Do not rerun `schema.sql` and do not drop/recreate `hotel_db`.
-3. Run **`migrate_to_current.sql` once** (it is safe to rerun).
-4. Update your local `app.py` and `templates/index.html` to the current repository versions.
-5. Restart Flask.
-
-The consolidated migration:
-- Adds `refund_amount` and `last_refund_at` if they are missing.
-- Removes the obsolete stored `payment_status` field and its old CHECK constraint if present.
-- Ensures the refund-range CHECK constraint exists.
-- Preserves existing payment rows and their original amounts.
-
-It handles both the older pre-payment-management schema and the intermediate schema produced by the two former migration files. The former migration files have been removed from the current project to avoid ambiguity.
-
 ## Configuration
 
 The application reads these environment variables:
