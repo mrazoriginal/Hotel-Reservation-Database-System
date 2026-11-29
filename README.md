@@ -193,6 +193,42 @@ Customer, room, reservation, and payment facts are stored separately. Customer a
 
 The room-overlap rule is implemented in the `create_reservation` procedure. Do not insert reservations directly if concurrency-safe overlap protection is required. In a production deployment, direct INSERT privileges should be restricted and booking creation should be routed through the procedure.
 
+
+## عیب‌یابی مشکلات راه‌اندازی | Troubleshooting
+
+### ۱. انتخاب مفسر اشتباه پایتون در VS Code
+
+**نشانه:** خطای `ModuleNotFoundError: No module named 'flask'` با وجود نصب بودن Flask.
+
+**علت:** ممکن است VS Code پروژه را با نسخه‌ای از Python اجرا کند که بسته‌ها در آن نصب نشده‌اند. در این پروژه، بسته‌ها در Python 3.11 نصب شده بودند، اما VS Code از Python 3.15 نسخه ۳۲ بیتی استفاده می‌کرد.
+
+**راه‌حل:**
+1. در VS Code کلیدهای `Ctrl+Shift+P` را بزنید.
+2. دستور `Python: Select Interpreter` را اجرا کنید.
+3. همان نسخه پایتونی را انتخاب کنید که Flask و MySQL Connector در آن نصب شده‌اند.
+4. در ترمینال VS Code اجرا کنید:
+
+```powershell
+python -m pip install flask mysql-connector-python
+```
+
+برای پیش‌فرض پروژه‌های جدید VS Code نیز می‌توانید `python.defaultInterpreterPath` را در تنظیمات کاربر روی مسیر Python موردنظر تنظیم کنید. پروژه‌های باز ممکن است همچنان مفسر انتخاب‌شده قبلی خود را حفظ کنند.
+
+### ۲. خطای احراز هویت MySQL به دلیل خالی بودن رمز عبور
+
+**نشانه:** خطای `1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)`.
+
+**علت:** برنامه Flask بدون رمز عبور به MySQL متصل می‌شود، درحالی‌که حساب MySQL شما برای ورود به رمز عبور نیاز دارد.
+
+**راه‌حل در Windows PowerShell:** رمز عبور واقعی حساب MySQL را فقط در ترمینال خود تنظیم کنید؛ آن را در کد یا مخزن Git قرار ندهید و برای دیگران ارسال نکنید.
+
+```powershell
+$env:DB_PASSWORD="your_mysql_password"
+python app.py
+```
+
+این متغیر فقط برای همان نشست ترمینال PowerShell فعال است. اگر ترمینال را ببندید، باید دوباره آن را تنظیم کنید.
+
 ---
 
 ## Project links
