@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hotel Reservation System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; color: #222; }
+        table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+        th, td { border: 1px solid #bbb; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #f0f0f0; }
+        form.inline { display: inline-flex; gap: 6px; align-items: center; margin: 2px; }
+        input, select, button { padding: 6px; margin: 3px; }
+        .success { color: #176b2c; }
+        .error { color: #a32020; }
+        .note { background: #fff8df; border: 1px solid #e6d28a; padding: 10px; }
+        section { margin: 28px 0; }
+    </style>
 </head>
 <body>
 
@@ -13,57 +25,40 @@
     {% if messages %}
         <ul>
         {% for category, message in messages %}
-            <li><strong>{{ category|capitalize }}:</strong> {{ message }}</li>
+            <li class="{{ category }}"><strong>{{ category|capitalize }}:</strong> {{ message }}</li>
         {% endfor %}
         </ul>
     {% endif %}
 {% endwith %}
 
+<section>
 <h2>Customers</h2>
-<table border="1">
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Phone</th>
-        <th>Email</th>
-    </tr>
+<table>
+    <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th></tr>
     {% for c in customers %}
     <tr>
-        <td>{{ c[0] }}</td>
-        <td>{{ c[1] }}</td>
-        <td>{{ c[2] or "" }}</td>
-        <td>{{ c[3] or "" }}</td>
+        <td>{{ c[0] }}</td><td>{{ c[1] }}</td><td>{{ c[2] or "" }}</td><td>{{ c[3] or "" }}</td>
     </tr>
     {% else %}
-    <tr>
-        <td colspan="4">No customers found.</td>
-    </tr>
+    <tr><td colspan="4">No customers found.</td></tr>
     {% endfor %}
 </table>
+</section>
 
-<hr>
-
+<section>
 <h2>Reservations</h2>
-<table border="1">
+<table>
     <tr>
-        <th>ID</th>
-        <th>Customer</th>
-        <th>Room</th>
-        <th>Check In</th>
-        <th>Check Out</th>
-        <th>Status</th>
-        <th>Actions</th>
+        <th>ID</th><th>Customer</th><th>Room</th><th>Check In</th><th>Check Out</th>
+        <th>Status</th><th>Payments</th><th>Net Paid</th><th>Actions</th>
     </tr>
     {% for r in reservations %}
     <tr>
-        <td>{{ r[0] }}</td>
-        <td>{{ r[1] }}</td>
-        <td>{{ r[2] }}</td>
-        <td>{{ r[3] }}</td>
-        <td>{{ r[4] }}</td>
-        <td>{{ r[5] }}</td>
+        <td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td>
+        <td>{{ r[3] }}</td><td>{{ r[4] }}</td><td>{{ r[5] }}</td>
+        <td>{{ r[6] }}</td><td>{{ "%.2f"|format(r[7]) }}</td>
         <td>
-            <form method="POST" action="{{ url_for('update_reservation', reservation_id=r[0]) }}">
+            <form class="inline" method="POST" action="{{ url_for('update_reservation', reservation_id=r[0]) }}">
                 <select name="status" required>
                     <option value="booked" {% if r[5] == "booked" %}selected{% endif %}>Booked</option>
                     <option value="checked_in" {% if r[5] == "checked_in" %}selected{% endif %}>Checked in</option>
@@ -72,32 +67,30 @@
                 </select>
                 <button type="submit">Update</button>
             </form>
-            <form method="POST"
+            <form class="inline" method="POST"
                   action="{{ url_for('delete_reservation', reservation_id=r[0]) }}"
-                  onsubmit="return confirm('Delete this reservation? This cannot be undone.');">
+                  onsubmit="return confirm('Delete this reservation? Reservations with payment history cannot be deleted.');">
                 <button type="submit">Delete</button>
             </form>
         </td>
     </tr>
     {% else %}
-    <tr>
-        <td colspan="7">No reservations found.</td>
-    </tr>
+    <tr><td colspan="9">No reservations found.</td></tr>
     {% endfor %}
 </table>
+</section>
 
-<hr>
-
+<section>
 <h2>Add Customer</h2>
 <form method="POST" action="{{ url_for('add_customer') }}">
     <input name="name" placeholder="Name" required>
     <input name="phone" placeholder="Phone">
     <input name="email" type="email" placeholder="Email">
-    <button type="submit">Add</button>
+    <button type="submit">Add Customer</button>
 </form>
+</section>
 
-<hr>
-
+<section>
 <h2>Add Reservation</h2>
 <form method="POST" action="{{ url_for('add_reservation') }}">
     <input name="customer_id" type="number" min="1" placeholder="Customer ID" required>
@@ -106,6 +99,71 @@
     <label>Check out: <input name="check_out" type="date" required></label>
     <button type="submit">Book</button>
 </form>
+</section>
+
+<hr>
+
+<section>
+<h2>Payment Management</h2>
+<p class="note">
+    This is a manual payment ledger for the database project. It records payment and refund information only;
+    it does not process credit cards, contact a bank, or transfer money. Refunds are recorded without deleting payment history.
+</p>
+
+<h3>Record a Payment</h3>
+{% if payable_reservations %}
+<form method="POST" action="{{ url_for('add_payment') }}">
+    <label>Reservation:
+        <select name="reservation_id" required>
+            {% for r in payable_reservations %}
+            <option value="{{ r[0] }}">#{{ r[0] }} — {{ r[1] }} / Room {{ r[2] }} ({{ r[3] }} to {{ r[4] }})</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Amount: <input name="amount" type="number" min="0.01" step="0.01" required></label>
+    <label>Method:
+        <select name="payment_method" required>
+            {% for method in payment_methods %}
+            <option value="{{ method }}">{{ method }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Record Payment</button>
+</form>
+{% else %}
+<p>No eligible reservations are available for payment.</p>
+{% endif %}
+
+<h3>Payment History</h3>
+<table>
+    <tr>
+        <th>Payment ID</th><th>Reservation</th><th>Customer</th><th>Room</th>
+        <th>Amount</th><th>Refunded</th><th>Balance</th><th>Method</th>
+        <th>Date</th><th>Status</th><th>Refund Action</th>
+    </tr>
+    {% for p in payments %}
+    <tr>
+        <td>{{ p[0] }}</td><td>#{{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td>
+        <td>{{ "%.2f"|format(p[4]) }}</td><td>{{ "%.2f"|format(p[5]) }}</td>
+        <td>{{ "%.2f"|format(p[6]) }}</td><td>{{ p[7] }}</td><td>{{ p[8] }}</td><td>{{ p[9] }}</td>
+        <td>
+            {% if p[6] > 0 %}
+            <form class="inline" method="POST" action="{{ url_for('refund_payment', payment_id=p[0]) }}"
+                  onsubmit="return confirm('Record this refund in the payment ledger?');">
+                <input name="refund_amount" type="number" min="0.01" max="{{ p[6] }}" step="0.01"
+                       placeholder="Amount" required>
+                <button type="submit">Record Refund</button>
+            </form>
+            {% else %}
+            Fully refunded
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="11">No payment records found.</td></tr>
+    {% endfor %}
+</table>
+</section>
 
 </body>
 </html>
