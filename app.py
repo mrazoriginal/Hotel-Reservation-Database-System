@@ -298,14 +298,12 @@ def refund_payment(payment_id):
             return redirect(url_for("index"))
 
         new_refund_total = already_refunded + refund_amount
-        new_status = "refunded" if new_refund_total == original_amount else "partially_refunded"
         cursor.execute("""
             UPDATE payments
             SET refund_amount = %s,
-                payment_status = %s,
                 last_refund_at = CURRENT_TIMESTAMP
             WHERE payment_id = %s
-        """, (new_refund_total, new_status, payment_id))
+        """, (new_refund_total, payment_id))
         connection.commit()
         flash(f"Refund of {refund_amount:.2f} recorded. This updates the demo ledger only; it does not transfer money.", "success")
     except Error as exc:
