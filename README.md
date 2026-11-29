@@ -174,13 +174,16 @@ A relational hotel management database for handling customers, rooms, reservatio
 - `schema.sql` — database, tables, constraints, indexes, and reservation procedure.
 - `sample_data.sql` — sample customers, rooms, reservations, and payments.
 - `queries.sql` — SELECT, INSERT, UPDATE, DELETE, JOIN, and aggregate query examples.
-- `app.py` — Flask routes for displaying records and basic customer/reservation operations.
+- `app.py` — Flask routes for customer/reservation operations, manual payment entries, refund ledger updates, and payment-aware reservation deletion.
+- `payment_management_migration.sql` — one-time, data-preserving migration for existing databases to add refund tracking columns and constraints.
 
 ### Setup
 
 1. Install MySQL 8.0.16+ and use a MySQL account allowed to create databases, tables, and stored procedures.
 2. Run `schema.sql` in MySQL Workbench or the MySQL command-line client.
 3. Run `sample_data.sql` to insert demonstration data.
+
+**If you already have an existing `hotel_db` with payment records, do not rerun `schema.sql` or delete/recreate the database. Run `payment_management_migration.sql` exactly once instead. It preserves existing payments and adds refund-tracking fields.**
 4. Install Python dependencies:
 
 ```bash
@@ -221,7 +224,7 @@ The `queries.sql` file demonstrates:
 - UPDATE operations for customer details and reservation status.
 - DELETE operations in a foreign-key-safe order.
 
-The Flask application also provides routes to add customers, create reservations, update reservation status, and delete reservations.
+The Flask application provides routes to add customers, create reservations, update reservation status, and manage a manual payment ledger. Payment entries can be recorded against reservations; partial/full refunds are recorded against the original payment without deleting the payment row. Reservations with payment history cannot be deleted and should be cancelled instead. This is a demonstration ledger only: it does not process card transactions or transfer/refund real money.
 
 ### Normalization
 
