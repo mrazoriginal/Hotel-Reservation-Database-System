@@ -1,100 +1,93 @@
-- Watch a demo here: https://youtu.be/CVGKbdJrCKo
+# Hotel Reservation Database System
 
-# 🏨 Hotel Reservation Database System / سیستم پایگاه داده رزرو هتل
+A relational hotel booking database built with **MySQL 8.0.16+** and a lightweight **Flask** interface.
 
----
+[▶ Watch the project demo](https://youtu.be/CVGKbdJrCKo)
 
-## 📌 Project Overview / بررسی اجمالی پروژه
+## Database structure
 
-This project is a relational database system for managing hotel reservations using MySQL with a simple Flask-based web interface. It demonstrates core database concepts such as schema design, relationships, SQL queries, and basic CRUD operations.
+The system contains four normalized core tables:
 
-این پروژه یک سیستم پایگاه داده رابطه‌ای برای مدیریت رزرو هتل با استفاده از MySQL و یک رابط وب ساده با Flask است. این پروژه مفاهیم اصلی پایگاه داده مانند طراحی ساختار، روابط، پرس‌وجوهای SQL و عملیات پایه CRUD را نمایش می‌دهد.
+| Table | Purpose |
+|---|---|
+| `customers` | Guest contact information |
+| `rooms` | Room number, type, nightly price, and operational status |
+| `reservations` | Guest-room booking periods and reservation status |
+| `payments` | One or more payments associated with a reservation |
 
----
+### Relationships
 
-## ⚙️ Technologies Used / فناوری‌های مورد استفاده
+- `customers` 1:N `reservations`
+- `rooms` 1:N `reservations` over time
+- `reservations` 1:N `payments` (supports deposits and split payments)
 
-- MySQL Community Server / سرور MySQL Community  
-- Python (Flask) / پایتون (Flask)  
-- HTML (Jinja2 Templates) / قالب‌های HTML (Jinja2)  
-- SQL (Structured Query Language) / زبان SQL  
+## Database safeguards
 
----
+- Primary and foreign keys on all entity relationships.
+- Required reservation and payment references use `NOT NULL`.
+- Unique room numbers and customer email addresses (email may be NULL).
+- CHECK constraints for positive prices/payments, valid dates, and allowed statuses.
+- Foreign-key delete restrictions to prevent accidental loss of referenced records.
+- `create_reservation` stored procedure uses a transaction and locks the room row before checking date conflicts. It prevents overlapping active bookings for the same room when all booking writes use this procedure.
 
-## 🧱 Database Structure / ساختار پایگاه داده
+**Compatibility:** MySQL 8.0.16 or later is required for enforced CHECK constraints. Use InnoDB tables.
 
-The system contains four main tables:
+## Project files
 
-این سیستم شامل چهار جدول اصلی است:
+- `schema.sql` — database, tables, constraints, indexes, and booking procedure.
+- `sample_data.sql` — sample customers, rooms, reservations, and payments.
+- `queries.sql` — SELECT, INSERT, UPDATE, DELETE, aggregation, joins, and overlap-check examples.
+- `app.py` — Flask routes for listing records and basic customer/reservation CRUD.
 
-- customers / مشتریان  
-- rooms / اتاق‌ها  
-- reservations / رزروها  
-- payments / پرداخت‌ها  
+## Setup
 
----
+1. Install MySQL 8.0.16+ and create a MySQL user with permission to create the database, tables, and stored procedures.
+2. Run `schema.sql` in MySQL Workbench or the MySQL command-line client.
+3. Run `sample_data.sql` to insert demonstration data.
+4. Install Python dependencies:
 
-## 🔗 Relationships / روابط
+   ```bash
+   python -m pip install flask mysql-connector-python
+   ```
 
-- A customer can make multiple reservations  
-  یک مشتری می‌تواند چندین رزرو انجام دهد  
+5. Configure the database connection using environment variables. Defaults are:
+   - `DB_HOST=localhost`
+   - `DB_USER=root`
+   - `DB_PASSWORD=` (empty)
+   - `DB_NAME=hotel_db`
 
-- Each reservation is linked to one room  
-  هر رزرو به یک اتاق مرتبط است  
+   Windows PowerShell example:
 
-- Each reservation can have a payment record  
-  هر رزرو می‌تواند یک رکورد پرداخت داشته باشد  
+   ```powershell
+   $env:DB_HOST="localhost"
+   $env:DB_USER="root"
+   $env:DB_PASSWORD="your_mysql_password"
+   $env:DB_NAME="hotel_db"
+   ```
 
----
+6. Start the application:
 
-## ✨ Features / ویژگی‌ها
+   ```bash
+   python app.py
+   ```
 
-- Relational database design with primary and foreign keys  
-  طراحی پایگاه داده رابطه‌ای با کلیدهای اصلی و خارجی  
+7. Open http://127.0.0.1:5000
 
-- Table creation and schema definition  
-  ایجاد جداول و تعریف ساختار  
+## CRUD and SQL practice
 
-- Data insertion and management  
-  درج و مدیریت داده‌ها  
+Open `queries.sql` for runnable examples of:
+- SELECT and multi-table JOIN queries
+- SUM and GROUP BY aggregation
+- INSERT records and create a reservation through the stored procedure
+- UPDATE customer and reservation data
+- DELETE dependent records in a foreign-key-safe order
 
-- JOIN queries across multiple tables  
-  اتصال جداول با JOIN  
+The Flask application also exposes POST routes for adding customers, adding reservations, updating reservation status, and deleting reservations.
 
-- Aggregation queries (e.g., total revenue)  
-  تجمیع داده‌ها (مثل محاسبه درآمد کل)  
+## Normalization notes
 
-- Filtering and data retrieval  
-  فیلتر و بازیابی داده‌ها  
+The four-table design separates customer, room, reservation, and payment facts. Each table has a single-column primary key; non-key attributes describe the entity identified by that key. Customer details are not repeated in reservations, room details are not repeated in reservations, and payment facts are stored separately. This supports 1NF, 2NF, and 3NF for the documented attributes and dependencies. See the project report for the formal functional-dependency analysis and ER diagram.
 
-- Simple web interface for database interaction  
-  رابط وب ساده برای تعامل با پایگاه داده  
+## Important implementation note
 
----
-
-## 🚀 How to Run / نحوه اجرا
-
-### 1. Setup Database / راه‌اندازی پایگاه داده
-
-Run these files in MySQL:
-
-فایل‌های زیر را در MySQL اجرا کنید:
-
-- `schema.sql`
-- `sample_data.sql`
-
----
-
-### 2. Install Dependencies / نصب پیش‌نیازها
-
--pip install flask mysql-connector-python
-
--python -m pip install flask mysql-connector-python
----
-
-### 3. Run Application / اجرای برنامه
-python app.py
----
-
-### 4. Open in Browser / باز کردن در مرورگر
-http://127.0.0.1:5000
+The room-overlap rule is enforced by the `create_reservation` procedure. Do not insert reservations directly if you need the concurrency-safe overlap protection. In a production system, restrict direct INSERT privileges and route all bookings through the procedure.
