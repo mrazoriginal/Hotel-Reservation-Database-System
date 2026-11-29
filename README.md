@@ -6,6 +6,8 @@ A relational hotel reservation management system built with **MySQL 8.0.16+**, *
 
 [Project demo video | ویدئوی دموی پروژه](https://youtu.be/CVGKbdJrCKo) · [GitHub repository | مخزن گیت‌هاب](https://github.com/mrazoriginal/Hotel-Reservation-Database-System)
 
+**Jump to section | رفتن به بخش:** [English](#english) · [فارسی](#فارسی)
+
 ---
 
 # English
