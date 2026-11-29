@@ -1,11 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Hotel System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Reservation System</title>
 </head>
 <body>
 
 <h1>Hotel Reservation System</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul>
+        {% for category, message in messages %}
+            <li><strong>{{ category|capitalize }}:</strong> {{ message }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
 
 <h2>Customers</h2>
 <table border="1">
@@ -15,7 +27,6 @@
         <th>Phone</th>
         <th>Email</th>
     </tr>
-
     {% for c in customers %}
     <tr>
         <td>{{ c[0] }}</td>
@@ -40,8 +51,9 @@
         <th>Room</th>
         <th>Check In</th>
         <th>Check Out</th>
+        <th>Status</th>
+        <th>Actions</th>
     </tr>
-
     {% for r in reservations %}
     <tr>
         <td>{{ r[0] }}</td>
@@ -49,6 +61,27 @@
         <td>{{ r[2] }}</td>
         <td>{{ r[3] }}</td>
         <td>{{ r[4] }}</td>
+        <td>{{ r[5] }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('update_reservation', reservation_id=r[0]) }}">
+                <select name="status" required>
+                    <option value="booked" {% if r[5] == "booked" %}selected{% endif %}>Booked</option>
+                    <option value="checked_in" {% if r[5] == "checked_in" %}selected{% endif %}>Checked in</option>
+                    <option value="checked_out" {% if r[5] == "checked_out" %}selected{% endif %}>Checked out</option>
+                    <option value="cancelled" {% if r[5] == "cancelled" %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit">Update</button>
+            </form>
+            <form method="POST"
+                  action="{{ url_for('delete_reservation', reservation_id=r[0]) }}"
+                  onsubmit="return confirm('Delete this reservation? This cannot be undone.');">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="7">No reservations found.</td>
     </tr>
     {% endfor %}
 </table>
@@ -56,21 +89,21 @@
 <hr>
 
 <h2>Add Customer</h2>
-<form method="POST" action="/add_customer">
-    <input name="name" placeholder="Name">
+<form method="POST" action="{{ url_for('add_customer') }}">
+    <input name="name" placeholder="Name" required>
     <input name="phone" placeholder="Phone">
-    <input name="email" placeholder="Email">
+    <input name="email" type="email" placeholder="Email">
     <button type="submit">Add</button>
 </form>
 
 <hr>
 
 <h2>Add Reservation</h2>
-<form method="POST" action="/add_reservation">
-    <input name="customer_id" placeholder="Customer ID">
-    <input name="room_id" placeholder="Room ID">
-    <input name="check_in" type="date">
-    <input name="check_out" type="date">
+<form method="POST" action="{{ url_for('add_reservation') }}">
+    <input name="customer_id" type="number" min="1" placeholder="Customer ID" required>
+    <input name="room_id" type="number" min="1" placeholder="Room ID" required>
+    <label>Check in: <input name="check_in" type="date" required></label>
+    <label>Check out: <input name="check_out" type="date" required></label>
     <button type="submit">Book</button>
 </form>
 
