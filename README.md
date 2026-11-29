@@ -1,93 +1,201 @@
-# Hotel Reservation Database System
+# سامانه مدیریت رزرو هتل | Hotel Reservation Database System
 
-A relational hotel booking database built with **MySQL 8.0.16+** and a lightweight **Flask** interface.
+[مشاهده ویدئوی دموی پروژه | Watch the project demo](https://youtu.be/CVGKbdJrCKo)
 
-[▶ Watch the project demo](https://youtu.be/CVGKbdJrCKo)
+---
 
-## Database structure
+## فارسی
 
-The system contains four normalized core tables:
+یک پایگاه داده رابطه‌ای برای مدیریت مشتریان، اتاق‌ها، رزروها و پرداخت‌های هتل، پیاده‌سازی‌شده با **MySQL 8.0.16+** و یک رابط سبک **Flask**.
+
+### ساختار پایگاه داده
+
+| جدول | کاربرد |
+|---|---|
+| `customers` | اطلاعات تماس و مشخصات مشتریان |
+| `rooms` | شماره اتاق، نوع اتاق، قیمت هر شب و وضعیت اتاق |
+| `reservations` | بازه زمانی رزرو و وضعیت آن |
+| `payments` | یک یا چند پرداخت مربوط به هر رزرو |
+
+### روابط بین جداول
+
+- هر مشتری می‌تواند چند رزرو داشته باشد: مشتری ۱ به چند رزرو.
+- هر اتاق می‌تواند در بازه‌های زمانی مختلف چند رزرو داشته باشد: اتاق ۱ به چند رزرو در طول زمان.
+- هر رزرو می‌تواند چند پرداخت داشته باشد؛ این ساختار پرداخت بیعانه و تسویه در چند مرحله را پشتیبانی می‌کند.
+
+### محدودیت‌ها و ایمنی داده‌ها
+
+- تعریف کلید اصلی و کلید خارجی برای ارتباط جداول.
+- اجباری بودن شناسه مشتری و اتاق در رزرو و شناسه رزرو در پرداخت.
+- یکتا بودن شماره اتاق و ایمیل مشتری (ایمیل می‌تواند خالی باشد).
+- محدودیت برای مثبت بودن قیمت و مبلغ پرداخت، معتبر بودن تاریخ‌ها و مقادیر مجاز وضعیت‌ها.
+- جلوگیری از حذف مشتری، اتاق یا رزروی که رکوردهای وابسته دارد.
+- رویه ذخیره‌شده `create_reservation` با تراکنش و قفل‌کردن رکورد اتاق، رزروهای هم‌زمان و هم‌پوشان را کنترل می‌کند؛ برای حفظ این تضمین، ایجاد رزرو باید از همین رویه انجام شود.
+
+**سازگاری:** برای اعمال واقعی محدودیت‌های CHECK به MySQL نسخه 8.0.16 یا جدیدتر و موتور InnoDB نیاز است.
+
+### فایل‌های پروژه
+
+- `schema.sql`: ساخت پایگاه داده، جداول، محدودیت‌ها، ایندکس‌ها و رویه ثبت رزرو.
+- `sample_data.sql`: داده‌های نمونه مشتریان، اتاق‌ها، رزروها و پرداخت‌ها.
+- `queries.sql`: نمونه کوئری‌های SELECT، INSERT، UPDATE، DELETE، JOIN و محاسبات تجمیعی.
+- `app.py`: مسیرهای Flask برای نمایش اطلاعات و عملیات پایه مشتری و رزرو.
+
+### راه‌اندازی
+
+۱. MySQL نسخه 8.0.16 یا جدیدتر را نصب کنید و کاربری با دسترسی ساخت پایگاه داده، جدول و رویه ذخیره‌شده داشته باشید.
+
+۲. فایل `schema.sql` را در MySQL Workbench یا خط فرمان MySQL اجرا کنید.
+
+۳. سپس فایل `sample_data.sql` را اجرا کنید تا داده‌های آزمایشی وارد شوند.
+
+۴. وابستگی‌های پایتون را نصب کنید:
+
+```bash
+python -m pip install flask mysql-connector-python
+```
+
+۵. اطلاعات اتصال را با متغیرهای محیطی تنظیم کنید. مقادیر پیش‌فرض:
+
+- `DB_HOST=localhost`
+- `DB_USER=root`
+- `DB_PASSWORD=` (خالی)
+- `DB_NAME=hotel_db`
+
+نمونه در Windows PowerShell:
+
+```powershell
+$env:DB_HOST="localhost"
+$env:DB_USER="root"
+$env:DB_PASSWORD="your_mysql_password"
+$env:DB_NAME="hotel_db"
+```
+
+۶. برنامه را اجرا کنید:
+
+```bash
+python app.py
+```
+
+۷. در مرورگر به نشانی http://127.0.0.1:5000 بروید.
+
+### عملیات و کوئری‌ها
+
+در فایل `queries.sql` نمونه‌هایی از موارد زیر وجود دارد:
+
+- نمایش اطلاعات و اجرای JOIN بین چند جدول.
+- محاسبه مجموع پرداخت‌ها و گروه‌بندی نتایج.
+- افزودن مشتری و ایجاد رزرو با رویه ذخیره‌شده.
+- به‌روزرسانی اطلاعات مشتری و وضعیت رزرو.
+- حذف رکوردها با رعایت ترتیب وابستگی کلیدهای خارجی.
+
+برنامه Flask نیز مسیرهایی برای افزودن مشتری، ایجاد رزرو، تغییر وضعیت رزرو و حذف رزرو دارد.
+
+### نرمال‌سازی
+
+اطلاعات مشتری، اتاق، رزرو و پرداخت در جداول جداگانه نگهداری می‌شوند. ویژگی‌های مشتری و اتاق در جدول رزرو تکرار نشده‌اند و اطلاعات پرداخت نیز مستقل است. ساختار فعلی با اصول 1NF، 2NF و 3NF سازگار است؛ با این حال، تحلیل رسمی وابستگی‌های تابعی و اثبات مراحل نرمال‌سازی باید در گزارش دانشگاهی ارائه شود.
+
+### نکته مهم درباره رزرو هم‌زمان
+
+قانون جلوگیری از هم‌پوشانی تاریخ رزرو در رویه `create_reservation` پیاده‌سازی شده است. برای استفاده از این کنترل، رزروها را مستقیماً با INSERT وارد نکنید و از رویه استفاده کنید. در سامانه عملیاتی، بهتر است دسترسی INSERT مستقیم محدود شود.
+
+---
+
+## English
+
+A relational hotel management database for handling customers, rooms, reservations, and payments, built with **MySQL 8.0.16+** and a lightweight **Flask** interface.
+
+### Database structure
 
 | Table | Purpose |
 |---|---|
-| `customers` | Guest contact information |
+| `customers` | Customer names and contact information |
 | `rooms` | Room number, type, nightly price, and operational status |
-| `reservations` | Guest-room booking periods and reservation status |
-| `payments` | One or more payments associated with a reservation |
+| `reservations` | Booking dates and reservation status |
+| `payments` | One or more payments associated with each reservation |
 
 ### Relationships
 
-- `customers` 1:N `reservations`
-- `rooms` 1:N `reservations` over time
-- `reservations` 1:N `payments` (supports deposits and split payments)
+- One customer can have many reservations (Customer 1:N Reservations).
+- One room can have many reservations over time (Room 1:N Reservations).
+- One reservation can have multiple payments, supporting deposits and split payments (Reservation 1:N Payments).
 
-## Database safeguards
+### Constraints and data integrity
 
-- Primary and foreign keys on all entity relationships.
-- Required reservation and payment references use `NOT NULL`.
-- Unique room numbers and customer email addresses (email may be NULL).
-- CHECK constraints for positive prices/payments, valid dates, and allowed statuses.
-- Foreign-key delete restrictions to prevent accidental loss of referenced records.
-- `create_reservation` stored procedure uses a transaction and locks the room row before checking date conflicts. It prevents overlapping active bookings for the same room when all booking writes use this procedure.
+- Primary and foreign keys define the relationships.
+- Reservation customer/room references and payment reservation references are required.
+- Room numbers and non-null customer emails are unique.
+- CHECK constraints validate positive prices/payments, date ranges, and allowed status values.
+- Foreign-key restrictions prevent deleting records that are still referenced.
+- The `create_reservation` stored procedure uses a transaction and locks the room row to prevent overlapping concurrent bookings. All booking creation should go through this procedure to retain that protection.
 
-**Compatibility:** MySQL 8.0.16 or later is required for enforced CHECK constraints. Use InnoDB tables.
+**Compatibility:** MySQL 8.0.16 or later is required for enforced CHECK constraints. Tables use InnoDB.
 
-## Project files
+### Project files
 
-- `schema.sql` — database, tables, constraints, indexes, and booking procedure.
+- `schema.sql` — database, tables, constraints, indexes, and reservation procedure.
 - `sample_data.sql` — sample customers, rooms, reservations, and payments.
-- `queries.sql` — SELECT, INSERT, UPDATE, DELETE, aggregation, joins, and overlap-check examples.
-- `app.py` — Flask routes for listing records and basic customer/reservation CRUD.
+- `queries.sql` — SELECT, INSERT, UPDATE, DELETE, JOIN, and aggregate query examples.
+- `app.py` — Flask routes for displaying records and basic customer/reservation operations.
 
-## Setup
+### Setup
 
-1. Install MySQL 8.0.16+ and create a MySQL user with permission to create the database, tables, and stored procedures.
+1. Install MySQL 8.0.16+ and use a MySQL account allowed to create databases, tables, and stored procedures.
 2. Run `schema.sql` in MySQL Workbench or the MySQL command-line client.
 3. Run `sample_data.sql` to insert demonstration data.
 4. Install Python dependencies:
 
-   ```bash
-   python -m pip install flask mysql-connector-python
-   ```
+```bash
+python -m pip install flask mysql-connector-python
+```
 
-5. Configure the database connection using environment variables. Defaults are:
-   - `DB_HOST=localhost`
-   - `DB_USER=root`
-   - `DB_PASSWORD=` (empty)
-   - `DB_NAME=hotel_db`
+5. Configure the database connection through environment variables. Defaults:
 
-   Windows PowerShell example:
+- `DB_HOST=localhost`
+- `DB_USER=root`
+- `DB_PASSWORD=` (empty)
+- `DB_NAME=hotel_db`
 
-   ```powershell
-   $env:DB_HOST="localhost"
-   $env:DB_USER="root"
-   $env:DB_PASSWORD="your_mysql_password"
-   $env:DB_NAME="hotel_db"
-   ```
+Windows PowerShell example:
+
+```powershell
+$env:DB_HOST="localhost"
+$env:DB_USER="root"
+$env:DB_PASSWORD="your_mysql_password"
+$env:DB_NAME="hotel_db"
+```
 
 6. Start the application:
 
-   ```bash
-   python app.py
-   ```
+```bash
+python app.py
+```
 
-7. Open http://127.0.0.1:5000
+7. Open http://127.0.0.1:5000 in your browser.
 
-## CRUD and SQL practice
+### CRUD and SQL examples
 
-Open `queries.sql` for runnable examples of:
-- SELECT and multi-table JOIN queries
-- SUM and GROUP BY aggregation
-- INSERT records and create a reservation through the stored procedure
-- UPDATE customer and reservation data
-- DELETE dependent records in a foreign-key-safe order
+The `queries.sql` file demonstrates:
 
-The Flask application also exposes POST routes for adding customers, adding reservations, updating reservation status, and deleting reservations.
+- SELECT queries and multi-table JOINs.
+- SUM and GROUP BY aggregation.
+- INSERT operations and reservation creation through the stored procedure.
+- UPDATE operations for customer details and reservation status.
+- DELETE operations in a foreign-key-safe order.
 
-## Normalization notes
+The Flask application also provides routes to add customers, create reservations, update reservation status, and delete reservations.
 
-The four-table design separates customer, room, reservation, and payment facts. Each table has a single-column primary key; non-key attributes describe the entity identified by that key. Customer details are not repeated in reservations, room details are not repeated in reservations, and payment facts are stored separately. This supports 1NF, 2NF, and 3NF for the documented attributes and dependencies. See the project report for the formal functional-dependency analysis and ER diagram.
+### Normalization
 
-## Important implementation note
+Customer, room, reservation, and payment facts are stored separately. Customer and room details are not duplicated in reservation rows, and payment records are kept independently. The current structure is consistent with 1NF, 2NF, and 3NF for the documented attributes. A formal functional-dependency analysis and normalization proof should be included in the academic report.
 
-The room-overlap rule is enforced by the `create_reservation` procedure. Do not insert reservations directly if you need the concurrency-safe overlap protection. In a production system, restrict direct INSERT privileges and route all bookings through the procedure.
+### Concurrent reservation note
+
+The room-overlap rule is implemented in the `create_reservation` procedure. Do not insert reservations directly if concurrency-safe overlap protection is required. In a production deployment, direct INSERT privileges should be restricted and booking creation should be routed through the procedure.
+
+---
+
+## Project links
+
+- **Repository:** https://github.com/mrazoriginal/Hotel-Reservation-Database-System
+- **Demo video:** https://youtu.be/CVGKbdJrCKo
