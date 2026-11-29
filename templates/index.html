@@ -7,6 +7,31 @@
 
 <h1>Hotel Reservation System</h1>
 
+<h2>Customers</h2>
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+    </tr>
+
+    {% for c in customers %}
+    <tr>
+        <td>{{ c[0] }}</td>
+        <td>{{ c[1] }}</td>
+        <td>{{ c[2] or "" }}</td>
+        <td>{{ c[3] or "" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4">No customers found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
 <h2>Reservations</h2>
 <table border="1">
     <tr>
