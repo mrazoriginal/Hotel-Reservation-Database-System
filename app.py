@@ -62,7 +62,12 @@ def index():
         cursor.execute("""
             SELECT p.payment_id, p.reservation_id, c.full_name, rm.room_number,
                    p.amount, p.refund_amount, (p.amount - p.refund_amount) AS balance,
-                   p.payment_method, p.payment_date, p.payment_status
+                   p.payment_method, p.payment_date,
+                   CASE
+                       WHEN p.refund_amount = 0 THEN 'completed'
+                       WHEN p.refund_amount = p.amount THEN 'refunded'
+                       ELSE 'partially_refunded'
+                   END AS payment_status
             FROM payments AS p
             JOIN reservations AS r ON r.reservation_id = p.reservation_id
             JOIN customers AS c ON c.customer_id = r.customer_id
