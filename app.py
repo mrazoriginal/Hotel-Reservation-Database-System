@@ -6,7 +6,7 @@ import mysql.connector
 from mysql.connector import Error
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "change-this-development-secret")
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
 
 PAYMENT_METHODS = {"Cash", "Credit Card", "Bank Transfer"}
 
