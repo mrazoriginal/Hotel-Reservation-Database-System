@@ -24,6 +24,13 @@ def index():
     cursor = connection.cursor()
     try:
         cursor.execute("""
+            SELECT customer_id, full_name, phone, email
+            FROM customers
+            ORDER BY customer_id
+        """)
+        customers = cursor.fetchall()
+
+        cursor.execute("""
             SELECT r.reservation_id, c.full_name, rm.room_number,
                    r.check_in, r.check_out, r.status
             FROM reservations AS r
@@ -32,7 +39,11 @@ def index():
             ORDER BY r.check_in
         """)
         reservations = cursor.fetchall()
-        return render_template("index.html", reservations=reservations)
+        return render_template(
+            "index.html",
+            customers=customers,
+            reservations=reservations,
+        )
     finally:
         cursor.close()
         connection.close()
