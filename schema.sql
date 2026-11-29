@@ -54,15 +54,12 @@ CREATE TABLE payments (
     refund_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     payment_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     payment_method VARCHAR(50) NOT NULL,
-    payment_status VARCHAR(20) NOT NULL DEFAULT 'completed',
     last_refund_at TIMESTAMP NULL DEFAULT NULL,
     CONSTRAINT fk_payments_reservation
         FOREIGN KEY (reservation_id) REFERENCES reservations(reservation_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT chk_payments_amount_positive CHECK (amount > 0),
     CONSTRAINT chk_payments_refund_range CHECK (refund_amount >= 0 AND refund_amount <= amount),
-    CONSTRAINT chk_payments_status
-        CHECK (payment_status IN ('completed', 'partially_refunded', 'refunded')),
     INDEX idx_payments_reservation (reservation_id)
 ) ENGINE=InnoDB;
 
