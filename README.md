@@ -99,6 +99,44 @@ python app.py
 
 قانون جلوگیری از هم‌پوشانی تاریخ رزرو در رویه `create_reservation` پیاده‌سازی شده است. برای استفاده از این کنترل، رزروها را مستقیماً با INSERT وارد نکنید و از رویه استفاده کنید. در سامانه عملیاتی، بهتر است دسترسی INSERT مستقیم محدود شود.
 
+
+
+## عیب‌یابی مشکلات راه‌اندازی
+
+### ۱. انتخاب مفسر اشتباه پایتون در VS Code
+
+**نشانه:** خطای `ModuleNotFoundError: No module named 'flask'` با وجود نصب بودن Flask.
+
+**علت:** ممکن است VS Code پروژه را با نسخه‌ای از Python اجرا کند که بسته‌ها در آن نصب نشده‌اند. در این پروژه، بسته‌ها در Python 3.11 نصب شده بودند، اما VS Code از Python 3.15 نسخه ۳۲ بیتی استفاده می‌کرد.
+
+**راه‌حل:**
+1. در VS Code کلیدهای `Ctrl+Shift+P` را بزنید.
+2. دستور `Python: Select Interpreter` را اجرا کنید.
+3. همان نسخه پایتونی را انتخاب کنید که Flask و MySQL Connector در آن نصب شده‌اند.
+4. در ترمینال VS Code اجرا کنید:
+
+```powershell
+python -m pip install flask mysql-connector-python
+```
+
+برای پیش‌فرض پروژه‌های جدید VS Code نیز می‌توانید `python.defaultInterpreterPath` را در تنظیمات کاربر روی مسیر Python موردنظر تنظیم کنید. پروژه‌های باز ممکن است همچنان مفسر انتخاب‌شده قبلی خود را حفظ کنند.
+
+### ۲. خطای احراز هویت MySQL به دلیل خالی بودن رمز عبور
+
+**نشانه:** خطای `1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)`.
+
+**علت:** برنامه Flask بدون رمز عبور به MySQL متصل می‌شود، درحالی‌که حساب MySQL شما برای ورود به رمز عبور نیاز دارد.
+
+**راه‌حل در Windows PowerShell:** رمز عبور واقعی حساب MySQL را فقط در ترمینال خود تنظیم کنید؛ آن را در کد یا مخزن Git قرار ندهید و برای دیگران ارسال نکنید.
+
+```powershell
+$env:DB_PASSWORD="your_mysql_password"
+python app.py
+```
+
+این متغیر فقط برای همان نشست ترمینال PowerShell فعال است. اگر ترمینال را ببندید، باید دوباره آن را تنظیم کنید.
+
+
 ---
 
 ## English
@@ -194,40 +232,40 @@ Customer, room, reservation, and payment facts are stored separately. Customer a
 The room-overlap rule is implemented in the `create_reservation` procedure. Do not insert reservations directly if concurrency-safe overlap protection is required. In a production deployment, direct INSERT privileges should be restricted and booking creation should be routed through the procedure.
 
 
-## عیب‌یابی مشکلات راه‌اندازی | Troubleshooting
+## Troubleshooting
 
-### ۱. انتخاب مفسر اشتباه پایتون در VS Code
+### 1. Wrong Python interpreter selected in VS Code
 
-**نشانه:** خطای `ModuleNotFoundError: No module named 'flask'` با وجود نصب بودن Flask.
+**Symptom:** `ModuleNotFoundError: No module named 'flask'` even though Flask is installed.
 
-**علت:** ممکن است VS Code پروژه را با نسخه‌ای از Python اجرا کند که بسته‌ها در آن نصب نشده‌اند. در این پروژه، بسته‌ها در Python 3.11 نصب شده بودند، اما VS Code از Python 3.15 نسخه ۳۲ بیتی استفاده می‌کرد.
+**Cause:** VS Code may run the project with a Python installation that does not contain the installed packages. In this case, the packages were installed in Python 3.11, while VS Code was using Python 3.15 (32-bit).
 
-**راه‌حل:**
-1. در VS Code کلیدهای `Ctrl+Shift+P` را بزنید.
-2. دستور `Python: Select Interpreter` را اجرا کنید.
-3. همان نسخه پایتونی را انتخاب کنید که Flask و MySQL Connector در آن نصب شده‌اند.
-4. در ترمینال VS Code اجرا کنید:
+**Fix:**
+1. Press `Ctrl+Shift+P` in VS Code.
+2. Run `Python: Select Interpreter`.
+3. Select the Python installation where Flask and MySQL Connector are installed.
+4. In the VS Code terminal, run:
 
 ```powershell
 python -m pip install flask mysql-connector-python
 ```
 
-برای پیش‌فرض پروژه‌های جدید VS Code نیز می‌توانید `python.defaultInterpreterPath` را در تنظیمات کاربر روی مسیر Python موردنظر تنظیم کنید. پروژه‌های باز ممکن است همچنان مفسر انتخاب‌شده قبلی خود را حفظ کنند.
+You can also set `python.defaultInterpreterPath` in VS Code User Settings to make the desired Python installation the default for new projects. Existing projects may retain their previously selected interpreter.
 
-### ۲. خطای احراز هویت MySQL به دلیل خالی بودن رمز عبور
+### 2. MySQL authentication error caused by an empty password
 
-**نشانه:** خطای `1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)`.
+**Symptom:** `1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)`.
 
-**علت:** برنامه Flask بدون رمز عبور به MySQL متصل می‌شود، درحالی‌که حساب MySQL شما برای ورود به رمز عبور نیاز دارد.
+**Cause:** Flask is attempting to connect to MySQL without a password, but the MySQL account requires one.
 
-**راه‌حل در Windows PowerShell:** رمز عبور واقعی حساب MySQL را فقط در ترمینال خود تنظیم کنید؛ آن را در کد یا مخزن Git قرار ندهید و برای دیگران ارسال نکنید.
+**Fix in Windows PowerShell:** Set your actual MySQL password in your local terminal. Do not put it in source code or commit it to the repository.
 
 ```powershell
 $env:DB_PASSWORD="your_mysql_password"
 python app.py
 ```
 
-این متغیر فقط برای همان نشست ترمینال PowerShell فعال است. اگر ترمینال را ببندید، باید دوباره آن را تنظیم کنید.
+This environment variable applies only to the current PowerShell session. Set it again if you close the terminal.
 
 ---
 
