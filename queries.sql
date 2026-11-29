@@ -78,7 +78,6 @@ WHERE reservation_id = 5
 -- Record a refund without deleting the payment history.
 -- UPDATE payments
 -- SET refund_amount = 25.00,
---     payment_status = 'partially_refunded',
 --     last_refund_at = CURRENT_TIMESTAMP
 -- WHERE payment_id = 1 AND refund_amount + 25.00 <= amount;
 
