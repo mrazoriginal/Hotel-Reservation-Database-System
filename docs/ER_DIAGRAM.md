@@ -1,6 +1,6 @@
 # Entity–Relationship Diagram
 
-The following ER model represents the implemented MySQL schema.
+The following ER model represents the normalized MySQL schema. Payment status is derived by the application and is not stored as a separate attribute.
 
 ```mermaid
 erDiagram
@@ -38,7 +38,6 @@ erDiagram
         decimal refund_amount
         timestamp payment_date
         varchar payment_method
-        varchar payment_status
         timestamp last_refund_at
     }
 ```
@@ -58,4 +57,4 @@ erDiagram
 - The `create_reservation` procedure checks overlapping active reservations while holding a lock on the room row.
 - A reservation with payment records cannot be deleted; cancellation preserves its financial history.
 
-> Note: `payment_status` is currently stored alongside `amount` and `refund_amount`, although it can be derived from those values. This is a denormalization and should be removed or explicitly justified before claiming strict 3NF for the payment relation.
+
